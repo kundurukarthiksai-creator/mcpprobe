@@ -6,11 +6,13 @@ Usage::
     mcpprobe scan --url https://example.com/mcp/sse
     mcpprobe scan --format json npx -y @modelcontextprotocol/server-everything
 
-Week 1 state: argument parsing, the report schema, and text/JSON
-rendering are real. The client harness does not connect yet, so every
-check reports ``not_run`` and the report is marked ``status: "scaffold"``.
-No result is ever fabricated: a check only reports pass/fail once it has
-actually run against the server.
+Week 2 state: the stdio harness is live. ``scan`` launches the server,
+runs every registered check against it, and the report is marked
+``status: "complete"``. The one exception is an SSE target: the SSE
+transport is not implemented yet, so its report stays honestly marked
+``status: "scaffold"`` with every check ``not_run``. No result is ever
+fabricated: a check only reports pass/fail once it has actually run
+against the server.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ import sys
 
 from . import __version__
 from .checks import ALL_CHECKS
-from .client import ServerSession
+from .client import ServerSession, connect
 from .report import Report, Target
 
 
@@ -98,13 +100,26 @@ def resolve_target(args: argparse.Namespace) -> Target:
 async def run_checks(target: Target, timeout: float) -> Report:
     """Run every registered check against ``target``.
 
-    Week 1: the session object is constructed but the transport is not
-    wired up, so each check returns its registered ``not_run`` result and
-    the report stays honestly marked as a scaffold.
+    Connects for real and grades what the server does, so the report is
+    ``status: "complete"``. When the transport itself is not implemented
+    (SSE, for now), the report stays ``status: "scaffold"`` and every
+    check reports ``not_run`` against a never-connected session: the
+    shape is real, no result is claimed.
     """
-    session = ServerSession(target, timeout=timeout)
-    results = [await check(session) for check in ALL_CHECKS]
-    return Report(target=target, checks=results, status="scaffold")
+    try:
+        session = await connect(target, timeout=timeout)
+    except NotImplementedError:
+        session = ServerSession(target, timeout=timeout)
+        results = [await check(session) for check in ALL_CHECKS]
+        return Report(target=target, checks=results, status="scaffold")
+    try:
+        results = [await check(session) for check in ALL_CHECKS]
+    finally:
+        try:
+            await session.close()
+        except Exception:
+            pass
+    return Report(target=target, checks=results, status="complete")
 
 
 def main(argv: list[str] | None = None) -> int:
