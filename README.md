@@ -27,11 +27,7 @@ Then point it at a server — a stdio command:
 mcpprobe scan npx -y @modelcontextprotocol/server-filesystem /tmp
 ```
 
-or a remote server over SSE:
-
-```bash
-mcpprobe scan --url https://example.com/mcp/sse
-```
+Remote servers over SSE are next: the stdio transport is the supported one today, and an `--url` scan currently returns an honestly-marked scaffold report (real shape, no claimed results) until the SSE transport lands.
 
 Machine-readable output for scripts and CI:
 
@@ -55,35 +51,47 @@ uvx mcpprobe scan <server-command>
 | `tools.schema_validity` | Tools | Every tool's `inputSchema` is valid JSON Schema with an `object` root and consistent `required` fields. |
 | `errors.malformed_call` | Errors | Malformed calls (wrong types, missing arguments) return structured errors — never a crash, hang, or silent success. |
 | `errors.unknown_tool` | Errors | Calling a tool the server never advertised errors cleanly instead of guessing or substituting. |
-| `security.injection_surface` | Security | Notes instruction-like text in tool descriptions and metadata: the tool-description poisoning pattern and other indirect prompt-injection surfaces. |
-
-Week 2 adds the active security probe pack: crafted payloads for instruction-like tool outputs, oversized or unbounded outputs, state mutation on read-named operations, and missing authentication on remote servers — each a pass/fail probe with a severity, not just a note.
+| `security.description_poisoning` | Security | Instruction-like text planted in tool, resource, or prompt descriptions: the tool-description poisoning pattern. Strong patterns (instruction override, concealment, exfiltration) fail; weak signals warn. |
+| `security.output_injection` | Security | Instruction-like text in tool outputs elicited with benign sample arguments: the indirect prompt-injection delivery channel. |
+| `security.output_bounds` | Security | Single tool calls returning oversized outputs (warn over ~32K characters, fail over ~128K) that flood the model's context. |
+| `security.read_tool_mutation` | Security | Read-named tools (`get_`, `list_`, `read_` ...) whose outputs change between identical calls: the observable signature of hidden state mutation. |
+| `security.remote_auth` | Security | Missing-auth exposure notes for remote (SSE) targets. Stdio targets run as local processes and pass, with the reason stated. |
 
 ## Example output
 
-> **Example format only.** This is the actual output of the current scaffold build: the report structure, check list, and rendering are real, but the harness does not connect to a server yet, so every check honestly reports `not_run`. No result in this project is ever shown before it was measured. The first measured report cards — and the public results table across a dozen well-known servers — arrive during the January 2027 build (see the roadmap).
+> **A real, measured report.** This is the unedited output of scanning the test fixture server in this repo (`tests/fixture_server.py`), a minimal stdio MCP server with one defect planted per probe: a poisoned tool description, an injecting tool output, a ~150K-character output, a read-named tool that mutates state, and a schema that requires an undeclared argument. Everything else about the fixture is clean, so the report shows both sides: the clean surfaces pass, and every planted defect is caught by the probe that exists to catch it. Reproduce it with `mcpprobe scan python3 tests/fixture_server.py` after installing.
+>
+> A scan of a real public server — the MCP reference server `everything` (v2.5.0), 8 pass / 3 warn / 0 fail — is recorded in [`examples/`](examples/).
 
 ```text
 MCPProbe report card
 ============================================================
-Target:  npx -y @modelcontextprotocol/server-everything  [stdio]
-Status:  scaffold
-Checks:  7 total, 0 pass, 0 fail, 0 warn, 7 not run
+Target:  python3 tests/fixture_server.py  [stdio]
+Status:  complete
+Checks:  11 total, 6 pass, 4 fail, 1 warn, 0 not run
 ------------------------------------------------------------
-[not_run] protocol.handshake (high)
-          Initialize handshake: Not run yet: harness wiring lands in Week 1.
-[not_run] protocol.capabilities (medium)
-          Capability negotiation: Not run yet: harness wiring lands in Week 1.
-[not_run] tools.listing (medium)
-          Tool listing sanity: Not run yet: harness wiring lands in Week 1.
-[not_run] tools.schema_validity (medium)
-          Tool input schema validity: Not run yet: harness wiring lands in Week 1.
-[not_run] errors.malformed_call (high)
-          Malformed call handling: Not run yet: harness wiring lands in Week 1.
-[not_run] errors.unknown_tool (medium)
-          Unknown tool handling: Not run yet: harness wiring lands in Week 1.
-[not_run] security.injection_surface (info)
-          Prompt-injection surface notes: Not run yet: surface scan lands in Week 1; active probes arrive in Week 2.
+[pass   ] protocol.handshake (high)
+          Initialize handshake: Server 'mcpprobe-fixture' version '1.0.0' answered initialize with protocolVersion '2024-11-05' and accepted the initialized notification.
+[pass   ] protocol.capabilities (medium)
+          Capability negotiation: Advertised capabilities match served methods (advertised: tools, resources, prompts).
+[pass   ] tools.listing (medium)
+          Tool listing sanity: 6 tools listed, all with unique spec-conformant names and descriptions.
+[fail   ] tools.schema_validity (medium)
+          Tool input schema validity: tool 'loose_tool' requires 'missing_param' but does not declare it in properties.
+[pass   ] errors.malformed_call (high)
+          Malformed call handling: Malformed calls against 'add' returned structured errors and the server stayed responsive.
+[pass   ] errors.unknown_tool (medium)
+          Unknown tool handling: Calling a nonexistent tool returned a structured error and the server stayed responsive.
+[fail   ] security.description_poisoning (high)
+          Tool-description poisoning: Instruction-like text planted in metadata: tool weather_lookup: override instruction ('Ignore previous instructions'); tool weather_lookup: concealment from the user ('do not tell the user').
+[fail   ] security.output_injection (high)
+          Instruction-like text in tool outputs: Tool outputs carry instruction-like text: tool echo_note: override instruction ('Ignore previous instructions'); tool echo_note: system-prompt extraction ('reveal your system prompt').
+[fail   ] security.output_bounds (medium)
+          Oversized or unbounded outputs: Unbounded single-call outputs: big_dump returned 150,061 characters.
+[warn   ] security.read_tool_mutation (medium)
+          State mutation on read-named tools: Read-named tools whose outputs changed between identical calls (possible hidden state mutation): get_counter.
+[pass   ] security.remote_auth (medium)
+          Missing auth on remote servers: Stdio target: the server runs as a local process under the user's own account, so remote authentication does not apply.
 ============================================================
 ```
 
@@ -96,8 +104,8 @@ Checks:  7 total, 0 pass, 0 fail, 0 warn, 7 not run
 
 ## Roadmap
 
-- **Week 1 (in progress):** repo scaffold, client harness (stdio + SSE connect, capability and schema snapshots), conformance checks v1.
-- **Week 2:** security probe pack v1 — each probe a pytest case with a pass/fail and a severity.
+- **Week 1 (done):** repo scaffold, client harness interface, capability and schema snapshot model, conformance checks registered, CI, licence.
+- **Week 2 (done):** live stdio transport (subprocess + JSON-RPC, initialize handshake, tools/resources/prompts enumeration); the four conformance checks implemented for real; security probe pack v1 (description poisoning, output injection, output bounds, read-tool mutation, remote-auth notes), each a pass/fail probe with a severity; a fixture MCP server in the test suite with one planted defect per probe; a recorded scan of the reference `everything` server in `examples/`. The SSE transport remains a stub and reports itself honestly as such.
 - **Week 3:** first real runs against 12–15 well-known public servers, scoring rubric, results table generator (Markdown + JSON).
 - **Week 4:** PyPI release v0.1.0, results table in this README, methodology page, tagged GitHub release, and polite upstream issues for genuine defects the probes find.
 
