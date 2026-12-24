@@ -21,11 +21,12 @@ A report is a plain JSON-serialisable dict with this shape::
         ],
     }
 
-``status: "scaffold"`` means the harness has not actually connected to the
-server yet (Week 1 state): every check is reported as ``not_run`` so the
-report shape is real but no result is claimed. A report only earns
-``status: "complete"`` once the client harness in :mod:`mcpprobe.client`
-has run the checks for real.
+``status: "scaffold"`` means the harness did not actually connect to the
+server (for example an SSE target, whose transport is not implemented
+yet): every check is reported as ``not_run`` so the report shape is real
+but no result is claimed. A report only earns ``status: "complete"`` once
+the client harness in :mod:`mcpprobe.client` has run the checks for
+real, which the stdio transport does as of Week 2.
 """
 
 from __future__ import annotations
