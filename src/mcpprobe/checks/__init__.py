@@ -1,6 +1,6 @@
 """The MCPProbe check registry.
 
-A *check* is an async function that takes a connected
+A *check* is an async function that takes a
 :class:`~mcpprobe.client.ServerSession` and returns a
 :class:`~mcpprobe.report.CheckResult`. Checks are grouped by category:
 
@@ -10,13 +10,14 @@ A *check* is an async function that takes a connected
   (:mod:`mcpprobe.checks.tools`)
 * ``errors``    — behaviour when the client sends malformed requests
   (:mod:`mcpprobe.checks.errors`)
-* ``security``  — prompt-injection surface notes and, from Week 2, the
-  adversarial probe pack (:mod:`mcpprobe.checks.security`)
+* ``security``  — the Week 2 probe pack: description poisoning,
+  instruction-like tool outputs, oversized outputs, mutating reads,
+  and remote-auth notes (:mod:`mcpprobe.checks.security`)
 
-Week 1 state: every check is registered with full documentation of what
-it will verify, but returns ``not_run`` — the registry exists so the
-report schema, CLI, and tests are real from day one, and so each check
-can be implemented independently without touching the runner.
+Week 2 state: every check is implemented and runs against a live
+session. A check returns ``not_run`` only when the scan genuinely could
+not reach that check: no connection attempted, or the server never
+completed the handshake.
 """
 
 from __future__ import annotations
@@ -37,7 +38,11 @@ ALL_CHECKS: list[CheckFn] = [
     tools.check_tool_schema_validity,
     errors.check_malformed_call,
     errors.check_unknown_tool,
-    security.check_injection_surface,
+    security.check_description_poisoning,
+    security.check_output_injection,
+    security.check_output_bounds,
+    security.check_read_tool_mutation,
+    security.check_remote_auth,
 ]
 
 __all__ = ["ALL_CHECKS", "CheckFn", "errors", "protocol", "security", "tools"]
