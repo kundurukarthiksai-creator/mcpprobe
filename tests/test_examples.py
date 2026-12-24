@@ -3,18 +3,31 @@
 These tests keep that evidence honest: every JSON record must parse,
 its summary must match the per-check statuses it stores, its sibling
 text file must carry the same counts, and the results table in the
-README must match the records exactly. If a scan is re-run and the
-record changes, the README has to change with it, in the same commit.
+README must be exactly what ``tools/build_results_table.py`` generates
+from the records. If a scan is re-run and a record changes, regenerate
+the table (``python3 tools/build_results_table.py``) and commit the
+README change with the record.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
-import re
 from pathlib import Path
 
-EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
-README = Path(__file__).resolve().parent.parent / "README.md"
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = ROOT / "examples"
+README = ROOT / "README.md"
+GENERATOR = ROOT / "tools" / "build_results_table.py"
+
+
+def _load_generator():
+    spec = importlib.util.spec_from_file_location(
+        "build_results_table", GENERATOR
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _records() -> dict[str, dict]:
@@ -50,10 +63,11 @@ def test_text_sibling_matches_json():
         assert expected in text, f"{stem}: text report disagrees with JSON"
 
 
-def test_readme_table_matches_records():
+def test_readme_table_matches_generated_table():
+    generator = _load_generator()
     readme = README.read_text(encoding="utf-8")
-    for stem, record in _records().items():
-        s = record["summary"]
-        row_counts = f"| {s['pass']} | {s['warn']} | {s['fail']} | {s['not_run']} |"
-        assert row_counts in readme, f"{stem}: README table is stale"
-        assert f"examples/{stem}.json" in readme, f"{stem}: not linked"
+    generated = generator.build_table(EXAMPLES)
+    assert generator.extract_table(readme) == generated, (
+        "README results table is stale: run "
+        "tools/build_results_table.py and commit the result"
+    )
