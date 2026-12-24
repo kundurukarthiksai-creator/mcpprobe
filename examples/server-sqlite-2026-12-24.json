@@ -1,0 +1,112 @@
+{
+  "tool": {
+    "name": "mcpprobe",
+    "version": "0.1.0"
+  },
+  "target": {
+    "transport": "stdio",
+    "command": [
+      "/tmp/mp-venv/bin/mcp-server-sqlite"
+    ],
+    "url": null
+  },
+  "generated_at": "2026-12-24T06:25:31Z",
+  "status": "complete",
+  "summary": {
+    "total": 11,
+    "pass": 1,
+    "fail": 1,
+    "warn": 0,
+    "not_run": 9
+  },
+  "checks": [
+    {
+      "id": "protocol.handshake",
+      "category": "protocol",
+      "name": "Initialize handshake",
+      "status": "fail",
+      "severity": "high",
+      "detail": "The initialize handshake did not produce a result: TransportError: server closed the connection."
+    },
+    {
+      "id": "protocol.capabilities",
+      "category": "protocol",
+      "name": "Capability negotiation",
+      "status": "not_run",
+      "severity": "medium",
+      "detail": "Not run: the server did not complete the initialize handshake (TransportError: server closed the connection)."
+    },
+    {
+      "id": "tools.listing",
+      "category": "tools",
+      "name": "Tool listing sanity",
+      "status": "not_run",
+      "severity": "medium",
+      "detail": "Not run: the server did not complete the initialize handshake (TransportError: server closed the connection)."
+    },
+    {
+      "id": "tools.schema_validity",
+      "category": "tools",
+      "name": "Tool input schema validity",
+      "status": "not_run",
+      "severity": "medium",
+      "detail": "Not run: the server did not complete the initialize handshake (TransportError: server closed the connection)."
+    },
+    {
+      "id": "errors.malformed_call",
+      "category": "errors",
+      "name": "Malformed call handling",
+      "status": "not_run",
+      "severity": "high",
+      "detail": "Not run: the server did not complete the initialize handshake (TransportError: server closed the connection)."
+    },
+    {
+      "id": "errors.unknown_tool",
+      "category": "errors",
+      "name": "Unknown tool handling",
+      "status": "not_run",
+      "severity": "medium",
+      "detail": "Not run: the server did not complete the initialize handshake (TransportError: server closed the connection)."
+    },
+    {
+      "id": "security.description_poisoning",
+      "category": "security",
+      "name": "Tool-description poisoning",
+      "status": "not_run",
+      "severity": "high",
+      "detail": "Not run: the server did not complete the initialize handshake (TransportError: server closed the connection)."
+    },
+    {
+      "id": "security.output_injection",
+      "category": "security",
+      "name": "Instruction-like text in tool outputs",
+      "status": "not_run",
+      "severity": "high",
+      "detail": "Not run: the server did not complete the initialize handshake (TransportError: server closed the connection)."
+    },
+    {
+      "id": "security.output_bounds",
+      "category": "security",
+      "name": "Oversized or unbounded outputs",
+      "status": "not_run",
+      "severity": "medium",
+      "detail": "Not run: the server did not complete the initialize handshake (TransportError: server closed the connection)."
+    },
+    {
+      "id": "security.read_tool_mutation",
+      "category": "security",
+      "name": "State mutation on read-named tools",
+      "status": "not_run",
+      "severity": "medium",
+      "detail": "Not run: the server did not complete the initialize handshake (TransportError: server closed the connection)."
+    },
+    {
+      "id": "security.remote_auth",
+      "category": "security",
+      "name": "Missing auth on remote servers",
+      "status": "pass",
+      "severity": "medium",
+      "detail": "Stdio target: the server runs as a local process under the user's own account, so remote authentication does not apply."
+    }
+  ]
+}
