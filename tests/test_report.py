@@ -21,7 +21,11 @@ EXPECTED_CHECK_IDS = {
     "tools.schema_validity",
     "errors.malformed_call",
     "errors.unknown_tool",
-    "security.injection_surface",
+    "security.description_poisoning",
+    "security.output_injection",
+    "security.output_bounds",
+    "security.read_tool_mutation",
+    "security.remote_auth",
 }
 
 EXPECTED_CATEGORIES = {"protocol", "tools", "errors", "security"}
@@ -48,7 +52,8 @@ def test_registry_results_are_well_formed():
         assert result.severity in SEVERITIES
         assert result.name
         assert result.detail
-        # Week 1 honesty rule: nothing claims a result it did not earn.
+        # Honesty rule: against a session that never connected, nothing
+        # claims a result it did not earn.
         assert result.status == "not_run"
 
 
