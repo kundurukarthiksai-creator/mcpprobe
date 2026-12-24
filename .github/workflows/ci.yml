@@ -26,5 +26,5 @@ jobs:
       - name: CLI smoke test
         run: |
           mcpprobe --help
-          mcpprobe scan --format json echo smoke-test > /tmp/report.json
-          python -c "import json; r = json.load(open('/tmp/report.json')); assert r['summary']['total'] == len(r['checks'])"
+          mcpprobe scan --format json --timeout 5 echo smoke-test > /tmp/report.json
+          python -c "import json; r = json.load(open('/tmp/report.json')); assert r['summary']['total'] == len(r['checks']); assert r['status'] == 'complete'"
