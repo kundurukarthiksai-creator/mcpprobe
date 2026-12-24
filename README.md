@@ -99,27 +99,35 @@ Checks:  11 total, 6 pass, 4 fail, 1 warn, 0 not run
 
 Real scans of public MCP servers, run with the Week 2 probe pack (11 checks). Every row links to the full recorded report in [`examples/`](examples/): the raw JSON and the text report card are the unedited output of the run named in the row. A `warn` is a weak signal that needs a human look, not a defect claim.
 
+<!-- results-table:start -->
 | Server | Version | Scanned | Pass | Warn | Fail | Not run | Record |
 |---|---|---|---|---|---|---|---|
 | everything | 2.5.0 | 2026-12-23 | 8 | 3 | 0 | 0 | [JSON](examples/server-everything-2026-12-23.json) · [text](examples/server-everything-2026-12-23.txt) |
-| filesystem | 2.5.0 | 2026-12-24 | 10 | 1 | 0 | 0 | [JSON](examples/server-filesystem-2026-12-24.json) · [text](examples/server-filesystem-2026-12-24.txt) |
-| memory | 2.2.4 | 2026-12-24 | 11 | 0 | 0 | 0 | [JSON](examples/server-memory-2026-12-24.json) · [text](examples/server-memory-2026-12-24.txt) |
-| sequential-thinking | 2.2.2 | 2026-12-24 | 11 | 0 | 0 | 0 | [JSON](examples/server-sequential-thinking-2026-12-24.json) · [text](examples/server-sequential-thinking-2026-12-24.txt) |
 | fetch | 2026.12.18 | 2026-12-24 | 10 | 1 | 0 | 0 | [JSON](examples/server-fetch-2026-12-24.json) · [text](examples/server-fetch-2026-12-24.txt) |
-| time | 2026.12.18 | 2026-12-24 | 11 | 0 | 0 | 0 | [JSON](examples/server-time-2026-12-24.json) · [text](examples/server-time-2026-12-24.txt) |
+| filesystem | 2.5.0 | 2026-12-24 | 10 | 1 | 0 | 0 | [JSON](examples/server-filesystem-2026-12-24.json) · [text](examples/server-filesystem-2026-12-24.txt) |
+| filesystem-2025.8.21 | 0.2.0 | 2026-12-24 | 10 | 1 | 0 | 0 | [JSON](examples/server-filesystem-2025.8.21-2026-12-24.json) · [text](examples/server-filesystem-2025.8.21-2026-12-24.txt) |
 | git | 2026.12.18 | 2026-12-24 | 9 | 2 | 0 | 0 | [JSON](examples/server-git-2026-12-24.json) · [text](examples/server-git-2026-12-24.txt) |
+| memory | 2.2.4 | 2026-12-24 | 11 | 0 | 0 | 0 | [JSON](examples/server-memory-2026-12-24.json) · [text](examples/server-memory-2026-12-24.txt) |
+| puppeteer | 0.1.0 | 2026-12-24 | 9 | 0 | 0 | 2 | [JSON](examples/server-puppeteer-2026-12-24.json) · [text](examples/server-puppeteer-2026-12-24.txt) |
+| sequential-thinking | 2.2.2 | 2026-12-24 | 11 | 0 | 0 | 0 | [JSON](examples/server-sequential-thinking-2026-12-24.json) · [text](examples/server-sequential-thinking-2026-12-24.txt) |
 | sqlite | 2025.4.25 | 2026-12-24 | 1 | 0 | 1 | 9 | [JSON](examples/server-sqlite-2026-12-24.json) · [text](examples/server-sqlite-2026-12-24.txt) |
+| time | 2026.12.18 | 2026-12-24 | 11 | 0 | 0 | 0 | [JSON](examples/server-time-2026-12-24.json) · [text](examples/server-time-2026-12-24.txt) |
+<!-- results-table:end -->
+
+The table is generated from the records in [`examples/`](examples/) by [`tools/build_results_table.py`](tools/build_results_table.py); do not edit it by hand. A test fails if the table and the records disagree.
 
 Notes on the non-clean rows:
 
 - **sqlite is the one genuine failure in the set, and it is the server's, measured from the outside.** The installed `mcp-server-sqlite` package (2025.4.25) crashes during startup against the current MCP Python SDK (`AttributeError: 'Server' object has no attribute 'list_resources'`) and closes the connection, so no handshake is possible. MCPProbe records exactly that: handshake fail, the other checks not run. It is not scored as ten failures it never attempted.
 - **filesystem's warn** is `security.read_tool_mutation`: in the recorded run the read tools' outputs differed between identical calls against a live scratch directory. That is the probe working as designed; whether it means hidden mutation or a changing directory is a human judgement call, and a re-run against a static directory passed the same check.
+- **The older filesystem release** (npm 2025.8.21, which reports itself as version 0.2.0) warns on `tools.schema_validity`: several of its read tools declare input schemas with no root type. The current release passes that check cleanly, so the pair of rows is a small piece of version-drift evidence: the defect was real, and it was fixed upstream.
+- **puppeteer's two `not_run` rows** are the output probes. The server itself graded cleanly on everything that could be reached, but no tool call could succeed in the scanning sandbox because Chrome is not installed there (the server's own error says so), so there was no output to grade. The record claims nothing about puppeteer's outputs either way; a scan on a machine with Chrome installed would be needed for those two checks.
 - The remaining warns are weak signals of the kind the probe pack is built to surface for a human look: a credential mention in a `git_remote` description, bare URLs in tool outputs.
 
 ## What MCPProbe is not
 
 - **Not a client library.** It uses MCP the way a client does, but it exists to grade servers, not to build agents.
-- **Not a guarantee.** A passing server is conformant on the checks run, on the day they ran. That is a measurement, not a certification, and the methodology page (Week 4) will state exactly what each probe does and does not prove.
+- **Not a guarantee.** A passing server is conformant on the checks run, on the day they ran. That is a measurement, not a certification. The [methodology page](docs/methodology.md) states exactly what each probe does and does not prove.
 - **Not a fuzzer.** Probes are deliberate, documented, and reproducible. Random input generation is a different tool.
 - **Not affiliated** with the MCP project or Anthropic. It is an independent measurement tool built against the public specification.
 
@@ -127,8 +135,9 @@ Notes on the non-clean rows:
 
 - **Week 1 (done):** repo scaffold, client harness interface, capability and schema snapshot model, conformance checks registered, CI, licence.
 - **Week 2 (done):** live stdio transport (subprocess + JSON-RPC, initialize handshake, tools/resources/prompts enumeration); the four conformance checks implemented for real; security probe pack v1 (description poisoning, output injection, output bounds, read-tool mutation, remote-auth notes), each a pass/fail probe with a severity; a fixture MCP server in the test suite with one planted defect per probe; a recorded scan of the reference `everything` server in `examples/`. The SSE transport remains a stub and reports itself honestly as such.
-- **Week 3 (done):** first real runs against public servers: 8 recorded scans in `examples/` (everything, filesystem, memory, sequential-thinking, fetch, time, git, sqlite), the results table above, and a test suite guard that keeps the table, the text reports, and the JSON records in agreement. The wider 12–15 server sweep, a formal scoring rubric, and a results table generator carry into Week 4 alongside the release.
-- **Week 4:** PyPI release v0.1.0, results table in this README, methodology page, tagged GitHub release, and polite upstream issues for genuine defects the probes find.
+- **Week 3 (done):** first real runs against public servers: 8 recorded scans in `examples/` (everything, filesystem, memory, sequential-thinking, fetch, time, git, sqlite), the results table above, and a test suite guard that keeps the table, the text reports, and the JSON records in agreement.
+- **Improvement pass (done):** the results table is now generated from the records by `tools/build_results_table.py` (the guard test asserts the generated table matches, so the table cannot drift); the [methodology page](docs/methodology.md) states what each of the 11 checks does and does not prove; the sweep widened to 10 records, adding puppeteer and a second, older filesystem release (npm 2025.8.21, server-reported 0.2.0) next to the current one. A formal scoring rubric deliberately does not live here: it is defined over this report shape by the companion project ServerScore, keeping the measurement and the judgement in separate places. A polite upstream issue for the sqlite startup crash is drafted at `docs/upstream-issue-sqlite.md`, not yet filed.
+- **Week 4:** what remains is the release itself: publish v0.1.0 to PyPI, tag the GitHub release, and file the drafted upstream issue for the sqlite crash.
 
 ## Development
 
