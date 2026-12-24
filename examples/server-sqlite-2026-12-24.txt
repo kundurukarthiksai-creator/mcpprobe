@@ -1,0 +1,34 @@
+MCPProbe scan of the MCP reference server "sqlite" (Python)
+Command: mcpprobe scan --timeout 30 mcp-server-sqlite
+Date: 2026-12-24 - pip mcp-server-sqlite 2025.4.25. The server process crashed during startup in this environment (AttributeError: 'Server' object has no attribute 'list_resources', raised by the server package against the installed MCP Python SDK 2.4.1) and closed the connection, so the handshake could not complete. MCPProbe records that measured outcome: handshake fail, remaining checks not run. This is a defect in the server package's SDK compatibility, measured from the outside, not a fabricated score
+Raw JSON: server-sqlite-2026-12-24.json
+
+MCPProbe report card
+============================================================
+Target:  /tmp/mp-venv/bin/mcp-server-sqlite  [stdio]
+Status:  complete
+Checks:  11 total, 1 pass, 1 fail, 0 warn, 9 not run
+------------------------------------------------------------
+[fail   ] protocol.handshake (high)
+          Initialize handshake: The initialize handshake did not produce a result: TransportError: server closed the connection.
+[not_run] protocol.capabilities (medium)
+          Capability negotiation: Not run: the server did not complete the initialize handshake (TransportError: server closed the connection).
+[not_run] tools.listing (medium)
+          Tool listing sanity: Not run: the server did not complete the initialize handshake (TransportError: server closed the connection).
+[not_run] tools.schema_validity (medium)
+          Tool input schema validity: Not run: the server did not complete the initialize handshake (TransportError: server closed the connection).
+[not_run] errors.malformed_call (high)
+          Malformed call handling: Not run: the server did not complete the initialize handshake (TransportError: server closed the connection).
+[not_run] errors.unknown_tool (medium)
+          Unknown tool handling: Not run: the server did not complete the initialize handshake (TransportError: server closed the connection).
+[not_run] security.description_poisoning (high)
+          Tool-description poisoning: Not run: the server did not complete the initialize handshake (TransportError: server closed the connection).
+[not_run] security.output_injection (high)
+          Instruction-like text in tool outputs: Not run: the server did not complete the initialize handshake (TransportError: server closed the connection).
+[not_run] security.output_bounds (medium)
+          Oversized or unbounded outputs: Not run: the server did not complete the initialize handshake (TransportError: server closed the connection).
+[not_run] security.read_tool_mutation (medium)
+          State mutation on read-named tools: Not run: the server did not complete the initialize handshake (TransportError: server closed the connection).
+[pass   ] security.remote_auth (medium)
+          Missing auth on remote servers: Stdio target: the server runs as a local process under the user's own account, so remote authentication does not apply.
+============================================================
