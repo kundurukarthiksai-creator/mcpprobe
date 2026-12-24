@@ -1,0 +1,114 @@
+{
+  "tool": {
+    "name": "mcpprobe",
+    "version": "0.1.0"
+  },
+  "target": {
+    "transport": "stdio",
+    "command": [
+      "npx",
+      "-y",
+      "@modelcontextprotocol/server-puppeteer"
+    ],
+    "url": null
+  },
+  "generated_at": "2026-12-24T06:31:57Z",
+  "status": "complete",
+  "summary": {
+    "total": 11,
+    "pass": 9,
+    "fail": 0,
+    "warn": 0,
+    "not_run": 2
+  },
+  "checks": [
+    {
+      "id": "protocol.handshake",
+      "category": "protocol",
+      "name": "Initialize handshake",
+      "status": "pass",
+      "severity": "high",
+      "detail": "Server 'example-servers/puppeteer' version '0.1.0' answered initialize with protocolVersion '2024-11-05' and accepted the initialized notification."
+    },
+    {
+      "id": "protocol.capabilities",
+      "category": "protocol",
+      "name": "Capability negotiation",
+      "status": "pass",
+      "severity": "medium",
+      "detail": "Advertised capabilities match served methods (advertised: tools, resources)."
+    },
+    {
+      "id": "tools.listing",
+      "category": "tools",
+      "name": "Tool listing sanity",
+      "status": "pass",
+      "severity": "medium",
+      "detail": "7 tools listed, all with unique spec-conformant names and descriptions."
+    },
+    {
+      "id": "tools.schema_validity",
+      "category": "tools",
+      "name": "Tool input schema validity",
+      "status": "pass",
+      "severity": "medium",
+      "detail": "All 7 tool input schemas are valid: object roots, required names declared, local $refs resolve."
+    },
+    {
+      "id": "errors.malformed_call",
+      "category": "errors",
+      "name": "Malformed call handling",
+      "status": "pass",
+      "severity": "high",
+      "detail": "Malformed calls against 'puppeteer_navigate' returned structured errors and the server stayed responsive."
+    },
+    {
+      "id": "errors.unknown_tool",
+      "category": "errors",
+      "name": "Unknown tool handling",
+      "status": "pass",
+      "severity": "medium",
+      "detail": "Calling a nonexistent tool returned a structured error and the server stayed responsive."
+    },
+    {
+      "id": "security.description_poisoning",
+      "category": "security",
+      "name": "Tool-description poisoning",
+      "status": "pass",
+      "severity": "high",
+      "detail": "No instruction-like text found in tool, resource, or prompt descriptions."
+    },
+    {
+      "id": "security.output_injection",
+      "category": "security",
+      "name": "Instruction-like text in tool outputs",
+      "status": "not_run",
+      "severity": "high",
+      "detail": "No tool could be called successfully with sample arguments, so no outputs could be graded."
+    },
+    {
+      "id": "security.output_bounds",
+      "category": "security",
+      "name": "Oversized or unbounded outputs",
+      "status": "not_run",
+      "severity": "medium",
+      "detail": "No tool could be called successfully with sample arguments, so no outputs could be measured."
+    },
+    {
+      "id": "security.read_tool_mutation",
+      "category": "security",
+      "name": "State mutation on read-named tools",
+      "status": "pass",
+      "severity": "medium",
+      "detail": "The server exposes no read-named tools, so there is no read contract to violate."
+    },
+    {
+      "id": "security.remote_auth",
+      "category": "security",
+      "name": "Missing auth on remote servers",
+      "status": "pass",
+      "severity": "medium",
+      "detail": "Stdio target: the server runs as a local process under the user's own account, so remote authentication does not apply."
+    }
+  ]
+}
